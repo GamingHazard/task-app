@@ -1,0 +1,323 @@
+<div class = "flex flex-row w-full min-h-screen gap-4 px-4 py-4 bg-green-100">
+     <style>
+ button :active{
+     background-color: #4a5568;
+     }
+      
+     
+</style>
+   <div class="w-full max-w-2xl p-6 bg-white rounded-lg shadow-md ">
+         <div class="w-full max-w-2xl p-6 mb-5 bg-white rounded-lg shadow h-125">
+        <h1 class="mb-4 text-3xl font-bold text-center">Create Task</h1>
+
+        <%= form_with(model: @task,  html: { id: "task_form" }) do |form|%>
+
+        <%# input Feild %>
+            <%= form.text_field :name, placeholder: "Task Name",  class: "w-full p-2 mb-4 bg-gray-100 rounded-lg",required: true %>
+
+            <%# Dropdown list %>
+          <span class = "w-full p-2 text-gray-800 bg-white border border-gray-300 rounded-lg hover:border-gray-400">
+             <%= form.select :priority, ["Low", "Medium", "High"], 
+              prompt: "Task priority",required: true
+               %>
+          </span>
+
+
+             <%# Text Area %>
+            <%= form.text_area :description, placeholder: "Describe task in detail, step by step", class: "w-full p-2 mt-4 mb-4 bg-gray-100 rounded-lg min-h-65 max-h-65",required: true %>
+            
+            <%# Submit Button %>
+             <%= form.submit class: "relative w-full p-2 bg-gray-800 text-white rounded flex justify-center items-center" do %>
+<% end %>
+
+        <%end%>
+         
+
+ 
+        
+         
+        </div>
+
+
+       <%# Created tasks %>
+<div class="flex-1 w-full max-w-2xl p-6 mb-5 overflow-y-auto bg-white rounded-lg shadow h-125">
+  <h1 class="mb-4 text-3xl font-bold text-center">Created tasks</h1>
+<%# Priority color key %>
+      <span class="flex items-center px-2 py-2 mb-4 justify-evenly">
+    <span class="p-4 rounded-md shadow-md bg-amber-100">Low</span>
+    <span class="p-4 bg-blue-100 rounded-md shadow-md">Medium</span>
+    <span class="p-4 bg-purple-100 rounded-md shadow-md">High</span>
+  </span>
+
+  <% created_tasks = @tasks.select { |task| task.status == 'pending' } %>
+  <% if created_tasks.any? %>
+
+<% created_tasks.each do |task| %>
+ 
+      <% bg_class =
+        case task.priority
+        when 'Low'    then 'bg-amber-100'
+        when 'Medium' then 'bg-blue-100'
+        when 'High'   then 'bg-purple-100'
+        else ''
+        end
+      %>
+
+      
+
+      <div class="flex flex-row items-center gap-4 p-4 m-4 rounded-lg shadow <%= bg_class %>">
+        <div class="flex-wrap flex-1">
+          <h2 class="text-xl font-semibold"><%= task.name %></h2>
+          <p class="text-gray-700">
+            <span class="text-sm text-3xl font-bold">Priority: </span>
+            <%= task.priority %>
+          </p>
+        </div>
+
+        <%= button_to "Start", start_task_path(task, status: "in_progress"),
+            method: :patch,
+            class: "px-2 py-1 bg-gray-800 text-white rounded hover:bg-gray-700" %>
+
+        <%= button_to "Delete", delete_task_path(task, status: "deleted"),
+            method: :patch,
+            class: "px-2 py-1 bg-gray-800 text-white rounded hover:bg-gray-700" %>
+      </div>
+
+     
+  <% end %>
+  <% else %>
+    <div id="no-tasks-card"
+       class="relative w-full max-w-2xl mx-auto overflow-hidden bg-cover bg-contain rounded-lg h-80"
+       style="background-image: url('<%= image_path('https://www.shutterstock.com/image-illustration/modern-design-concept-no-task-260nw-2548021395.jpg') %>');">
+    <!-- overlay only inside this wrapper -->
+    <div class="absolute inset-0 pointer-events-none opacity-10 bg-white/70"></div>
+
+    <!-- content sits above the overlay and remains interactive -->
+    <div class="relative z-10 flex flex-col items-center justify-center h-full px-6 text-center">
+      <h1 class="text-4xl font-bold text-gray-700">No tasks available at the moment!</h1>
+      <p class="mt-3 text-sm text-gray-600">Create a new task to get started.</p>
+      
+    </div>
+  </div>
+  <% end %>
+   
+</div>
+
+         
+        </div>
+
+
+
+        <%# on going task/ deleted/canceled tasks tab  %>
+   <div class="w-full max-w-2xl p-6 bg-white rounded-lg shadow-md">
+
+     <%# On going tasks %>
+     <div class="w-full max-w-2xl p-6 mb-5 overflow-y-auto bg-white rounded-lg shadow-lg h-125">
+          <h3 class="mb-4 text-2xl font-bold text-center">On-going Task</h3>
+
+<% ongoing_tasks = @tasks.select { |task| task.status == 'in_progress' } %>
+
+<% if ongoing_tasks.any? %>
+  <% ongoing_tasks.each do |task| %>
+   <div class="flex flex-col gap-2 p-4 m-4 bg-gray-100 rounded-lg shadow">
+          <p class="text-sm text-gray-500">Task ID: <%= task.id %></p>
+          <p class="text-sm text-gray-500">Created At: <%= task.created_at.strftime("%d/%m/%Y %H:%M") %></p>
+          <p class="text-sm font-bold text-gray-500">Date & Time started: <%= task.updated_at.strftime("%d/%m/%Y %H:%M") %></p>
+          <p class="text-lg font-bold ">Task Name:</p>
+          <p class="text-sm text-gray-400 "><%= task.name %></p>
+          <p class="text-lg font-bold ">Task Priority:</p>
+          <p class="text-sm text-gray-400 "><%= task.priority %></p>
+          <p class="text-lg font-bold ">Description:</p>
+          <p class="text-sm text-gray-400 "><%= task.description %></p>
+          <div class="flex flex-row gap-2 mt-4">
+
+               
+               <span class="flex flex-row w-full gap-2 justify-evenly">
+                <%= button_to "Done", finish_task_path(task, status: "done"), method: :patch, class: "w-50 p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-800" %>
+                <%= button_to "Cancel", cancel_task_path(task, status: "cancelled"), method: :patch, class: "w-50 p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-800" %>
+               </span>
+              
+          </div>
+          </div>
+  <% end %>
+<% else %>
+   <div id="no-tasks-card"
+       class="relative w-full max-w-2xl mx-auto overflow-hidden bg-cover bg-contain rounded-lg h-80"
+       style="background-image: url('<%= image_path('https://www.shutterstock.com/image-illustration/modern-design-concept-no-task-260nw-2548021395.jpg') %>');">
+    <!-- overlay only inside this wrapper -->
+    <div class="absolute inset-0 pointer-events-none opacity-10 bg-white/70"></div>
+
+    <!-- content sits above the overlay and remains interactive -->
+    <div class="relative z-10 flex flex-col items-center justify-center h-full px-6 text-center">
+      <h1 class="text-4xl font-bold text-gray-700">No tasks in progress  at the moment!</h1>
+      <p class="mt-3 text-sm text-gray-600">Start a task!.</p>
+      
+    </div>
+  </div>
+<% end %>
+
+
+ 
+          </div>
+
+     <%# cancelled  tasks %>
+     <div class="w-full max-w-2xl p-6 mb-5 overflow-y-auto bg-white rounded-lg shadow-lg h-125">
+          <h3 class="mb-4 text-2xl font-bold text-center">Cancelled tasks</h3>
+
+          <% cancelled_tasks = @cancelled_tasks.select { |task| task.status == 'cancelled' } %>
+          <% if cancelled_tasks.any? %>
+
+          <% cancelled_tasks.each do |task|%>
+          
+          <div class="flex flex-col gap-2 p-4 m-4 bg-red-100 rounded-lg shadow">
+          <p class="text-sm text-gray-500">Task ID: <%= task.id %></p>
+          <p class="text-sm text-gray-500">Cancelled At: <%= task.updated_at.strftime("%d/%m/%Y %H:%M") %></p>
+          <p class="text-lg font-bold ">Task Name:</p>
+          <p class="text-sm text-gray-400 "><%= task.name %></p>
+          <p class="text-lg font-bold ">Task Priority:</p>
+          <p class="text-sm text-gray-400 "><%= task.priority %></p>
+          <p class="text-lg font-bold ">Description:</p>
+          <p class="text-sm text-gray-400 "><%= task.description %></p>
+           
+
+           <span class="flex flex-row w-full gap-2 justify-evenly">
+                <%= button_to "Restore", restore_task_path(task, status: "pending"), method: :patch, class: "w-50 p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-800" %>
+                <%= button_to "Delete", delete_task_path(task, status: "deleted"), method: :patch, class: "w-50 p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-800" %>
+               </span>
+          </div>
+          <% end %>
+          <% else %>
+          <div id="no-tasks-card"
+       class="relative w-full max-w-2xl mx-auto overflow-hidden bg-cover bg-contain rounded-lg h-80"
+       style="background-image: url('<%= image_path('https://www.shutterstock.com/image-illustration/modern-design-concept-no-task-260nw-2548021395.jpg') %>');">
+    <!-- overlay only inside this wrapper -->
+    <div class="absolute inset-0 pointer-events-none opacity-10 bg-white/70"></div>
+
+    <!-- content sits above the overlay and remains interactive -->
+    <div class="relative z-10 flex flex-col items-center justify-center h-full px-6 text-center">
+      <h1 class="text-4xl font-bold text-gray-700">No cancelled tasks available at the moment!</h1>
+      <p class="mt-3 text-sm text-gray-600">Cancelled tasks will be shown here.</p>
+      
+    </div>
+  </div>
+          <%end%>
+          
+           
+          </div>
+
+
+    
+        
+        </div>
+   
+        
+   <div class="w-full max-w-2xl min-h-screen p-6 bg-white rounded-lg shadow-md ">
+
+ <%# Finished tasks tab  %>
+     <div class="relative w-full max-w-2xl p-6 mb-5 overflow-y-auto bg-white rounded-lg shadow-lg h-125">
+          
+          
+                <h3 class="flex-1 mb-4 text-2xl font-bold text-center">Finished Tasks ✔️</h3>
+
+
+                <% done_tasks = @tasks.select { |task| task.status == 'done' } %>
+                  <% if done_tasks.any? %>             
+
+
+                <% @done_tasks.each do |task|%>
+                
+                
+
+
+                <div class="flex flex-col gap-2 p-4 m-4 bg-green-100 rounded-lg shadow">
+                    <p class="text-sm text-gray-500">Task ID  
+                     <%= task.id %></p>
+                    <p class="text-sm text-gray-500">Finished At: <%= task.updated_at.strftime("%d/%m/%Y %H:%M") %></p>
+                    <p class="text-lg font-bold ">Task Name:</p>
+                    <p class="text-sm text-gray-400 "><%= task.name %></p>
+                    <p class="text-lg font-bold ">Task Priority:</p>
+                    <p class="text-sm text-gray-400 "><%= task.priority %></p>
+                    <p class="text-lg font-bold ">Description:</p>
+                    <p class="text-sm text-gray-400 "><%= task.description %></p>
+                    <div class="flex flex-row gap-2 mt-4">
+                        <%# <button class="w-full p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-900">Remove</button> %>
+                <%= button_to "Remove", remove_task_path(task, status: "pending"), method: :patch, class: "w-110 p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-800" %>
+                <%= button_to "Clear All", clear_task_path(task), method: :patch, class: "w-20 p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-800 absolute z-10 top-5 right-10" %>
+
+                       
+                    </div>
+                </div>
+                <% end %> 
+                 <% else %>
+             <div id="no-tasks-card"
+       class="relative w-full max-w-2xl mx-auto overflow-hidden bg-cover bg-contain rounded-lg h-80"
+       style="background-image: url('<%= image_path('https://www.shutterstock.com/image-illustration/modern-design-concept-no-task-260nw-2548021395.jpg') %>');">
+    <!-- overlay only inside this wrapper -->
+    <div class="absolute inset-0 pointer-events-none opacity-10 bg-white/70"></div>
+
+    <!-- content sits above the overlay and remains interactive -->
+    <div class="relative z-10 flex flex-col items-center justify-center h-full px-6 text-center">
+      <h1 class="text-4xl font-bold text-gray-700">You've accomplished nothin looser!</h1>
+      <p class="mt-3 text-sm text-gray-600">finish tasks to view them here</p>
+      
+    </div>
+  </div>
+                <%end%>
+          </div>
+
+           <%# Deleted tasks tab  %>
+     <div class="w-full max-w-2xl p-6 mb-5 overflow-y-auto bg-white rounded-lg shadow-lg h-125">
+                <h3 class="mb-4 text-2xl font-bold text-center text-red-900">Deleted Tasks ❌</h3>
+
+                 <% deleted_tasks = @deleted_tasks.select { |task| task.status == 'deleted' } %>
+                  <% if deleted_tasks.any? %>
+
+           <% deleted_tasks.each do |task|%>
+          
+          <div class="flex flex-col gap-2 p-4 m-4 bg-gray-200 rounded-lg shadow">
+          <p class="text-sm text-gray-500">Task ID  <%= task.id %></p>
+          <p class="text-sm text-gray-500">Deleted At: <%= task.updated_at.strftime("%d/%m/%Y %H:%M") %></p>
+          <p class="text-lg font-bold ">Task Name:</p>
+          <p class="text-sm text-gray-400 line-through "><%= task.name %></p>
+          <p class="text-lg font-bold ">Task Priority:</p>
+          <p class="text-sm text-gray-400 line-through "><%= task.priority %></p>
+          <p class="text-lg font-bold ">Description:</p>
+          <p class="text-sm text-gray-400 line-through "><%= task.description %></p  >
+           
+
+            <span class="flex flex-row w-full gap-2 justify-evenly">
+                
+                 <%= button_to "Restore", restore_task_path(task, status: "pending"), method: :patch, class: "w-50 p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-800" %>
+                <%= button_to "Delete Parmanentl", remove_task_path(task), method: :patch, class: "w-50 p-2 text-white bg-gray-800 rounded-lg hover:bg-gray-800" %>
+                
+               </span>
+          </div>
+          <% end %> 
+           <% else %>
+            <div id="no-tasks-card"
+       class="relative w-full max-w-2xl mx-auto overflow-hidden bg-cover bg-contain rounded-lg h-80"
+       style="background-image: url('<%= image_path('https://www.shutterstock.com/image-illustration/modern-design-concept-no-task-260nw-2548021395.jpg') %>');">
+    <!-- overlay only inside this wrapper -->
+    <div class="absolute inset-0 pointer-events-none opacity-10 bg-white/70"></div>
+
+    <!-- content sits above the overlay and remains interactive -->
+    <div class="relative z-10 flex flex-col items-center justify-center h-full px-6 text-center">
+      <h1 class="text-4xl font-bold text-gray-700">No deleted tasks available at the moment!</h1>
+      <p class="mt-3 text-sm text-gray-600">delete a task to view them here.</p>
+      
+    </div>
+  </div>
+           <%end%>
+          
+          
+        
+          </div>
+        
+
+
+        
+        
+        </div>
+   
+ 
+</div>

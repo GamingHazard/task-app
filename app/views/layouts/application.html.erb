@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Task App" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    
+    <header>
+      <nav class="fixed top-0 left-0 right-0 z-50 py-4 bg-gray-800 shadow-md">
+        <div class="px-4">
+          <div class="flex items-center justify-between">
+            
+
+            <a href="/" class="flex gap-2 text-lg font-semibold text-white">
+             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="text-white size-6">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" />
+</svg>
+
+              Ruby on Rails Task App</a>
+            <div class="flex space-x-4">
+              <a href="/" class="text-gray-300 hover:text-white">Home</a>
+              <a href="/about" class="text-gray-300 hover:text-white">About</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <main class="flex-1 w-full pt-16">
+       <% flash.each do |type, message| %>
+  <% css_class = case type.to_sym
+    when :notice then "bg-green-100 text-green-800"
+    when :alert  then "bg-red-100 text-red-800"
+    else "bg-gray-100 text-gray-800"
+  end %>
+
+  <div 
+    class="flex items-center justify-between p-3 mb-4 ml-2 mr-2 rounded-sm <%= css_class %>" 
+    data-flash
+  >
+    <span><%= message %></span>
+    <button 
+      type="button" 
+      class="px-2 text-lg font-bold cursor-pointer hover:opacity-70"
+      onclick="this.closest('[data-flash]').remove()"
+    >
+      ✕
+    </button>
+     
+  </div>
+<% end %>
+
+<%= yield %>
+    </main>
+    
+
+
+    <footer class="py-4 text-white bg-gray-800">
+      <div class="container mx-auto text-center">
+        <p>&copy; <%= Time.now.year %> Ruby on Rails Task App. All rights reserved.</p>
+        <a class="text-red" href="https://kisibojonathan-technologies.vercel.app" target="_blank"> Click me😊</a>
+         
+      </div>
+    </footer>
+  </body>
+</html>
